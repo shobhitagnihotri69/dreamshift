@@ -73,14 +73,17 @@ const DIPLOMA = /^dipl\.(?:\s*-?\s*\p{L}{2,}\.)*(?:\s*\((?:fh|ba|th|tu|univ\.?)\
 const ACADEMIC =
   /^(?:(?:med|dent|vet|jur|iur|phil|habil|ing|techn|theol|oec|pharm|agr|paed)\.(?:\s*|$)|-\s*ing\.(?:\s*e\.\s*h\.)?(?:\s*|$)|rer\.\s*(?:nat|soc|pol|hum)\.(?:\s*|$)|sc\.\s*(?:nat|techn|hum|math)\.(?:\s*|$)|h\.\s*c\.(?:\s*|$))/i;
 
-/** A degree or suffix, which may follow a name after a comma. */
-const SUFFIX = /^(?:ph\.?d|mba|md|m\.?sc|b\.?sc|m\.d|d\.d\.s|d\.v\.m|j\.d|m\.b\.a|m\.eng|b\.eng|ll\.m|m\.a|m\.s|b\.a|b\.s|jr|sr)\.?$/i;
+/** A degree, professional letters or a suffix, which may follow a name after a comma. "JD" without dots is not here: it
+ *  is also what someone goes by ("Vance, JD"). */
+const SUFFIX = /^(?:ph\.?d|mba|md|m\.?sc|b\.?sc|m\.d|d\.d\.s|d\.v\.m|j\.d|m\.b\.a|m\.eng|b\.eng|ll\.m|m\.a|m\.s|b\.a|b\.s|jr|sr|esq|c\.?p\.?a|cfa|cfp|pmp|dds|dmd|dvm|rn|llm|ll\.?b|pharm\.?d|ed\.?d|psy\.?d|d\.?phil|mph|facp|facs)\.?$/i;
+/** "John Smith, III": only in capitals, as "Iv" is a first name. */
+const NUMERAL = /^(?:II|III|IV)$/;
 
 /** A name without the comma parts that are only degrees, so "Doe, Jane" stays and "Jane Doe, PhD" loses ", PhD". */
 function dropSuffixes(name: string): string {
   return name
     .split(",")
-    .filter((part, i) => i === 0 || !part.trim().split(/\s+/).every((w) => SUFFIX.test(w)))
+    .filter((part, i) => i === 0 || !part.trim().split(/\s+/).every((w) => SUFFIX.test(w) || NUMERAL.test(w)))
     .join(",");
 }
 

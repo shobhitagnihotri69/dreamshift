@@ -126,6 +126,22 @@ test("firstNameOf / fullNameOf: titles and degrees are not the name", () => {
   assert.equal(fullNameOf('"Doe, Jane, PhD" <jane@example.com>'), "Jane Doe");
 });
 
+test("firstNameOf / fullNameOf: professional letters and Esq. or III after a comma are not the name", () => {
+  for (const after of ["CPA", "C.P.A.", "CFA", "CFP", "PMP", "Esq.", "DDS", "DMD", "DVM", "RN", "LLM", "LLB", "PharmD", "Pharm.D.", "EdD", "PsyD", "Psy.D.", "DPhil", "MPH", "M.D., FACP", "II", "III", "IV"]) {
+    const who = `"Jane Doe, ${after}" <jane@example.com>`;
+    assert.equal(firstNameOf(who), "Jane", who);
+    assert.equal(fullNameOf(who), "Jane Doe", who);
+  }
+  assert.equal(firstNameOf('"Doe, Jane, CPA" <jane@example.com>'), "Jane");
+  assert.equal(fullNameOf('"Doe, Jane, CPA" <jane@example.com>'), "Jane Doe");
+  // Letters that are also what someone goes by, and names that only look alike, stay.
+  for (const [who, first] of [
+    ['"Vance, JD" <jd@example.com>', "JD"],
+    ['"Berg, Iv" <iv@example.com>', "Iv"],
+    ['"Doe, Esquivel" <e@example.com>', "Esquivel"],
+  ]) assert.equal(firstNameOf(who), first, who);
+});
+
 test("firstNameOf: Portuguese, Spanish, French and Italian titles are not the name (#3803)", () => {
   for (const [who, first] of [
     ['"Sr. João Silva" <j@example.com>', "João"],
