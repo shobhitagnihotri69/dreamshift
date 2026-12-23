@@ -181,6 +181,15 @@ test("linkify: an apostrophe inside an address stays in it, one around it does n
   assert.equal(linkify("Write to sean.o'brien@example.com please").map((x) => x.text).join(""), "Write to sean.o'brien@example.com please");
 });
 
+test("linkify: a mail address with accented letters links whole, never to the part after the accent", () => {
+  const links = (text: string) => linkify(text).filter((x) => x.href).map((x) => [x.text, x.href]);
+  for (const a of ["jürgen@example.com", "josé.garcia@example.com", "andré+x@example.com", "jose\u0301@example.com", "info@müller.example", "info@mail.müller.example"]) {
+    assert.deepEqual(links(`Write to ${a}, please.`), [[a, `mailto:${a}`]], a);
+  }
+  // Text without spaces around an address stays text.
+  for (const text of ["邮箱a@example.com。", "メールはa@example.comです", "को a@example.com"]) assert.deepEqual(links(text), [["a@example.com", "mailto:a@example.com"]], text);
+});
+
 test("replyRecipients: Reply goes to the sender, Reply all adds the others, never me", () => {
   const r = replyRecipients("Jane <jane@example.com>", "me@example.com, Max <max@example.com>", "team@example.com", ["me@example.com"], true);
   assert.deepEqual(r, { to: "Jane <jane@example.com>", cc: "Max <max@example.com>, team@example.com" });
